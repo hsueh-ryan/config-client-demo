@@ -1,0 +1,59 @@
+# ============================================================
+# Config Client 配置檔
+# ============================================================
+# 這個檔案設定 Config Client 如何連接到 Config Server
+# 並指定要拉取哪個服務、哪個環境的配置。
+# ============================================================
+
+# ============================================================
+# spring.config.import 說明
+# ============================================================
+# 這是 Spring Boot 3+ 的新寫法（取代舊版的 bootstrap.yml）
+# 格式：configserver:http://Config-Server的地址:Port
+# Client 啟動時會自動向這個地址拉取配置
+#
+# 如果 Config Server 還沒啟動，Client 會啟動失敗。
+# 加上 optional: 前綴可以避免這個問題：
+#   spring.config.import: optional:configserver:http://localhost:8888
+# ============================================================
+
+spring:
+  application:
+    # 服務名稱 — 這個名稱非常重要！
+    # Config Server 會根據這個名稱去找對應的配置檔
+    # name = "order-service" → 會找 order-service.yml
+    name: order-service
+
+  # 連接 Config Server
+  config:
+    import: "configserver:http://localhost:8888"
+
+  # 指定使用的 Profile（環境）
+  # dev  → 會額外載入 order-service-dev.yml
+  # prod → 會額外載入 order-service-prod.yml
+  profiles:
+    active: dev
+
+# ============================================================
+# Server Port
+# ============================================================
+# 注意：這裡設定的 port 會被 Config Server 中的配置覆蓋！
+# 因為 Config Server 中 order-service.yml 設定了 server.port: 8081
+# 所以最終 Client 會在 port 8081 上啟動。
+#
+# 這裡設 8080 是作為 fallback（備用），
+# 當 Config Server 無法連線時使用。
+# ============================================================
+server:
+  port: 8080
+
+# ============================================================
+# Actuator 端點設定
+# ============================================================
+# 開啟 refresh 端點，允許動態刷新配置
+# POST http://localhost:8081/actuator/refresh
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, refresh, env
