@@ -71,6 +71,22 @@
             <artifactId>spring-boot-starter-actuator</artifactId>
         </dependency>
 
+        <!-- ========================================================
+             spring-cloud-starter-bus-amqp：Spring Cloud Bus + RabbitMQ
+             ========================================================
+             讓 Config Client 能透過 RabbitMQ 接收配置刷新事件。
+             當 Config Server 發送 busrefresh 事件時，
+             所有連接到同一個 RabbitMQ 的 Client 都會自動刷新配置。
+
+             搭配 @RefreshScope 使用：
+               - 使用 @Value 的 Bean 需要加上 @RefreshScope 才能動態刷新
+               - 使用 @ConfigurationProperties 的類別會自動刷新
+             ======================================================== -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-bus-amqp</artifactId>
+        </dependency>
+
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>

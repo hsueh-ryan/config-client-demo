@@ -47,13 +47,13 @@ cd /Users/hsueh/IdeaProjects/config-client-demo
 
 ```bash
 # 方式一：@Value 注入的配置
-curl http://localhost:8081/order/config | python3 -m json.tool
+curl http://localhost:8081/order/config | python3 -m json.tool --no-ensure-ascii
 
 # 方式二：@ConfigurationProperties 注入的配置
-curl http://localhost:8081/order/config/properties | python3 -m json.tool
+curl http://localhost:8081/order/config/properties | python3 -m json.tool --no-ensure-ascii
 
 # 兩種方式一起看
-curl http://localhost:8081/order/config/all | python3 -m json.tool
+curl http://localhost:8081/order/config/all | python3 -m json.tool --no-ensure-ascii
 ```
 
 ---

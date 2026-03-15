@@ -48,12 +48,38 @@ server:
   port: 8080
 
 # ============================================================
+# RabbitMQ 連線設定（Spring Cloud Bus 需要）
+# ============================================================
+# Client 也需要連接到同一個 RabbitMQ，
+# 才能收到 Config Server 發送的配置刷新事件。
+#
+# 注意：所有 Config Client 和 Config Server 必須連接同一個 RabbitMQ！
+#
+# 這裡把 rabbitmq 設定放在 spring: 區塊外面是因為
+# 上方的 spring: 區塊已經結束了。在 YAML 中，
+# 同一個 key 不能出現兩次，所以我們需要在上方 spring: 區塊中
+# 一起定義，或者這樣獨立寫。
+# 兩種寫法效果相同：spring.rabbitmq.host = localhost
+# ============================================================
+spring.rabbitmq:
+  host: localhost
+  port: 5672
+  username: guest
+  password: guest
+
+# ============================================================
 # Actuator 端點設定
 # ============================================================
-# 開啟 refresh 端點，允許動態刷新配置
-# POST http://localhost:8081/actuator/refresh
+# 新增 busrefresh 端點：
+#   - 當 Config Server 廣播刷新事件時，Client 會自動收到
+#   - 也可以直接對某個 Client 呼叫 POST /actuator/busrefresh
+#     來觸發全域刷新（效果一樣）
+#
+# refresh vs busrefresh 的差異：
+#   - refresh：只刷新「當前這一個」服務實例
+#   - busrefresh：透過 RabbitMQ 廣播，刷新「所有」服務實例
 management:
   endpoints:
     web:
       exposure:
-        include: health, info, refresh, env
+        include: health, info, refresh, env, busrefresh
